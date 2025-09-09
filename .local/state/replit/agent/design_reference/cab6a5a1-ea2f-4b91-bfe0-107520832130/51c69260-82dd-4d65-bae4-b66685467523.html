@@ -1,0 +1,508 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapCity - Report. Track. Resolve.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                }
+            },
+            fontFamily: {
+                sans: ["Inter", "system-ui", "sans-serif"],
+            }
+        },
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222 47% 11%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 47% 11%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 47% 11%);
+            --primary: hsl(262 83% 58%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222 47% 11%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 16% 47%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222 47% 11%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(262 83% 58%);
+            --radius: 0.75rem;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(217 91% 60%) 100%);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(217 91% 60%) 50%, hsl(175 50% 55%) 100%);
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .hover-lift {
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: Navigation [responsive navigation with logo and menu items] -->
+    <nav class="bg-background border-b border-border sticky top-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <!-- SnapCity Logo integration -->
+                        <div class="flex items-center space-x-2">
+                            <div class="w-10 h-10 bg-foreground rounded-lg flex items-center justify-center">
+                                <span class="text-background font-bold text-lg">SC</span>
+                            </div>
+                            <span class="text-xl font-bold text-foreground">SnapCity</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="text-foreground hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="#" class="text-muted-foreground hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Report Issue</a>
+                        <a href="#" class="text-muted-foreground hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">View Map</a>
+                        <a href="#" class="text-muted-foreground hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                        <a href="#" class="text-muted-foreground hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Admin</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                        Report Issue
+                    </button>
+                    <button class="md:hidden text-foreground">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- @COMPONENT: Hero Section [main hero with gradient background and statistics] -->
+    <section class="hero-gradient text-white py-20 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                    Report. Track. Resolve.
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto opacity-90">
+                    Help improve your community by reporting civic issues. Our AI-powered system automatically categorizes and routes your reports to the right authorities.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+                    <button class="bg-white text-primary px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-50 transition-colors hover-lift">
+                        <i class="fas fa-camera mr-2"></i>
+                        Report an Issue
+                    </button>
+                    <button class="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-primary transition-colors hover-lift">
+                        <i class="fas fa-map mr-2"></i>
+                        View Map
+                    </button>
+                </div>
+                
+                <!-- Statistics Dashboard -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center">
+                        <div class="text-4xl md:text-5xl font-bold mb-2" data-bind="stats.issuesReported">1,247</div>
+                        <div class="text-lg opacity-90">Issues Reported</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center">
+                        <div class="text-4xl md:text-5xl font-bold mb-2" data-bind="stats.issuesResolved">892</div>
+                        <div class="text-lg opacity-90">Issues Resolved</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center">
+                        <div class="text-4xl md:text-5xl font-bold mb-2" data-bind="stats.avgDaysResolve">3.2</div>
+                        <div class="text-lg opacity-90">Avg. Days to Resolve</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Features Section [key features and capabilities] -->
+    <section class="py-20 bg-secondary/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Powerful Features for Maximum Impact</h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    Everything you need to report, track, and resolve infrastructure issues in your community
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature Cards -->
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-camera text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Photo & Video Reports</h3>
+                    <p class="text-muted-foreground">Upload clear photos or videos of issues with exact location data to help authorities take action.</p>
+                </div>
+                
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-map-marker-alt text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">GPS Location Tracking</h3>
+                    <p class="text-muted-foreground">Automatically capture precise coordinates for accurate issue mapping and faster resolution.</p>
+                </div>
+                
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-users text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Authority Tracking</h3>
+                    <p class="text-muted-foreground">Tag responsible officials for accountability and transparency in issue resolution.</p>
+                </div>
+                
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-images text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Public Gallery</h3>
+                    <p class="text-muted-foreground">Browse all reported issues in your area and stay updated on community improvements.</p>
+                </div>
+                
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-brain text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI Categorization</h3>
+                    <p class="text-muted-foreground">Smart automatic categorization of issues like potholes, waste, streetlights for efficient routing.</p>
+                </div>
+                
+                <div class="bg-card rounded-2xl p-6 shadow-lg hover-lift">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Real-time Tracking</h3>
+                    <p class="text-muted-foreground">Monitor issue status from report to resolution with complete transparency.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Features Section -->
+
+    <!-- @COMPONENT: Reporting Process [step-by-step workflow] -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Simple 4-Step Reporting Process</h2>
+                <p class="text-xl text-muted-foreground">Report civic issues in minutes with our streamlined process</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Process Steps -->
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">1</div>
+                    <h3 class="text-lg font-semibold mb-2">Take Photo</h3>
+                    <p class="text-muted-foreground">Capture clear images of the civic issue</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">2</div>
+                    <h3 class="text-lg font-semibold mb-2">Add Details</h3>
+                    <p class="text-muted-foreground">Provide description and category information</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">3</div>
+                    <h3 class="text-lg font-semibold mb-2">Set Location</h3>
+                    <p class="text-muted-foreground">Mark precise location on interactive map</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">4</div>
+                    <h3 class="text-lg font-semibold mb-2">Track Progress</h3>
+                    <p class="text-muted-foreground">Monitor resolution status and updates</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Reporting Process -->
+
+    <!-- @COMPONENT: Recent Reports Gallery [community engagement section] -->
+    <section class="py-20 bg-secondary/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-12">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Recent Community Reports</h2>
+                    <p class="text-xl text-muted-foreground">See the latest issues reported by your neighbors</p>
+                </div>
+                <a href="#" class="text-primary font-semibold hover:underline">View All Reports →</a>
+            </div>
+            
+            <!-- @MAP: recentReports.map(report => ( -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-card rounded-2xl overflow-hidden shadow-lg hover-lift" data-mock="true">
+                    <!-- A pothole on a city street with damaged asphalt -->
+                    <img src="https://pixabay.com/get/g5e10494a733070cce0111889785c41e2661b5a6f2a0e339ca76785e14413d73cc4f1b35c2a0e904dffcb3d5872a3df466a2e1c25d8031f24742b99a312b4528e_1280.jpg" alt="Pothole damage on city street" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-destructive/10 text-destructive px-2 py-1 rounded-full text-sm font-medium">Pothole</span>
+                            <span class="text-sm text-muted-foreground">2 hours ago</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-2">Deep pothole causing traffic issues on Main Street</p>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            <span>Downtown District</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-card rounded-2xl overflow-hidden shadow-lg hover-lift" data-mock="true">
+                    <!-- Broken streetlight pole in urban area -->
+                    <img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250" alt="Broken streetlight in urban area" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-sm font-medium">Streetlight</span>
+                            <span class="text-sm text-muted-foreground">4 hours ago</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-2">Broken streetlight creating safety hazard</p>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            <span>Residential Area</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-card rounded-2xl overflow-hidden shadow-lg hover-lift" data-mock="true">
+                    <!-- Overflowing garbage bins on city street -->
+                    <img src="https://images.unsplash.com/photo-1530587191325-3db32d826c18?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250" alt="Overflowing garbage bins" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-sm font-medium">Waste</span>
+                            <span class="text-sm text-muted-foreground">6 hours ago</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-2">Overflowing garbage bins attracting pests</p>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            <span>Market District</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Recent Reports Gallery -->
+
+    <!-- @COMPONENT: Impact Stats [real impact numbers] -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Real Impact, Real Numbers</h2>
+                <p class="text-xl text-muted-foreground">See the difference we're making together across cities</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2" data-bind="impact.issuesReported">1,247</div>
+                    <div class="text-lg text-muted-foreground">Issues Reported</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2" data-bind="impact.citiesCovered">156</div>
+                    <div class="text-lg text-muted-foreground">Cities Covered</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2" data-bind="impact.activeUsers">2,890</div>
+                    <div class="text-lg text-muted-foreground">Active Users</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2" data-bind="impact.resolvedIssues">892</div>
+                    <div class="text-lg text-muted-foreground">Issues Resolved</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Impact Stats -->
+
+    <!-- @COMPONENT: Call to Action [final CTA section] -->
+    <section class="gradient-bg text-white py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6">Ready to Make a Difference?</h2>
+            <p class="text-xl mb-8 opacity-90">
+                Join thousands of citizens working together to build better infrastructure. Every report matters, every voice counts.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-white text-primary px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-50 transition-colors hover-lift">
+                    Start Reporting Today
+                </button>
+                <button class="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-primary transition-colors hover-lift">
+                    Explore Reports
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Call to Action -->
+
+    <!-- @COMPONENT: Footer [site footer with links] -->
+    <footer class="bg-foreground text-background py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-background rounded-lg flex items-center justify-center">
+                            <span class="text-foreground font-bold text-lg">SC</span>
+                        </div>
+                        <span class="text-xl font-bold">SnapCity</span>
+                    </div>
+                    <p class="text-background/70 mb-4 max-w-md">
+                        Empowering communities through transparent civic issue reporting and resolution. Making cities better, one report at a time.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-background/70 hover:text-background transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-background/70 hover:text-background transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-background/70 hover:text-background transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Report Issue</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">View Map</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Gallery</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">About</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-background/70 hover:text-background transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-background/20 mt-8 pt-8 text-center">
+                <p class="text-background/70">© 2024 SnapCity. All rights reserved. Made with ❤️ for better communities.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement interactive features like:
+        // - Image upload with drag-and-drop
+        // - GPS location detection
+        // - Interactive map integration
+        // - Real-time statistics updates
+        // - Form validation and submission
+        // - Authentication system
+        // - Admin dashboard functionality
+        
+        (function() {
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // Animate statistics counters on scroll
+            const observerOptions = {
+                threshold: 0.5,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const statsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // TODO: Implement counter animation
+                        console.log('Statistics section visible - implement counter animation');
+                    }
+                });
+            }, observerOptions);
+
+            const statsSection = document.querySelector('.hero-gradient');
+            if (statsSection) {
+                statsObserver.observe(statsSection);
+            }
+        })();
+    </script>
+</body>
+</html>

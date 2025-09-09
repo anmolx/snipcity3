@@ -1,0 +1,956 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapCity - Civic Issue Reporting Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "ui-sans-serif", "system-ui"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 84% 4.9%);
+            --primary: hsl(221 83% 53%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222 47% 11%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 13% 37%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222 47% 11%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(221 83% 53%);
+            --radius: 0.5rem;
+        }
+        
+        .civic-blue { color: #1e40af; }
+        .bg-civic-blue { background-color: #1e40af; }
+        .civic-green { color: #059669; }
+        .bg-civic-green { background-color: #059669; }
+        .civic-orange { color: #ea580c; }
+        .bg-civic-orange { background-color: #ea580c; }
+        
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #1e40af;
+            background-color: #f8fafc;
+        }
+        .upload-zone.dragover {
+            border-color: #1e40af;
+            background-color: #eff6ff;
+        }
+        
+        .issue-card {
+            transition: all 0.2s ease;
+        }
+        .issue-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .nav-link.active {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border-right: 3px solid #1e40af;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-new { background-color: #fef3c7; color: #92400e; }
+        .status-progress { background-color: #dbeafe; color: #1e40af; }
+        .status-resolved { background-color: #d1fae5; color: #059669; }
+        .status-rejected { background-color: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-border shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <!-- SnapCity Logo -->
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" alt="SnapCity Logo" class="h-10 w-auto" data-mock-image="true" data-implementation="Use provided SnapCity logo" style="background: black; width: 140px; height: 40px; border-radius: 4px;">
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="nav-link px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors" data-event="click:navigateHome">Home</a>
+                    <a href="#report" class="nav-link px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors" data-event="click:navigateReport">Report Issue</a>
+                    <a href="#map" class="nav-link px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors" data-event="click:navigateMap">Issue Map</a>
+                    <a href="#dashboard" class="nav-link px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors" data-event="click:navigateDashboard">Dashboard</a>
+                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors" data-event="click:adminLogin">
+                        Admin Login
+                    </button>
+                </div>
+                <div class="md:hidden">
+                    <button class="p-2 rounded-md text-foreground hover:text-primary hover:bg-accent" data-event="click:toggleMobileMenu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- @COMPONENT: LandingSection -->
+        <section id="home" class="relative bg-gradient-to-br from-blue-50 to-white py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-8">
+                        <div class="space-y-4">
+                            <h1 class="text-4xl lg:text-6xl font-bold text-foreground leading-tight">
+                                Make Your City <span class="text-primary">Better</span>
+                            </h1>
+                            <p class="text-xl text-muted-foreground leading-relaxed">
+                                Report civic issues instantly with photos, track their progress, and help build a better community together.
+                            </p>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button class="bg-primary text-primary-foreground px-8 py-4 rounded-lg text-lg font-semibold hover:bg-primary/90 transition-colors shadow-lg" data-event="click:startReporting">
+                                <i class="fas fa-camera mr-2"></i>
+                                Report an Issue
+                            </button>
+                            <button class="border border-border text-foreground px-8 py-4 rounded-lg text-lg font-semibold hover:bg-accent transition-colors" data-event="click:viewMap">
+                                <i class="fas fa-map mr-2"></i>
+                                View Issue Map
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-6 pt-8">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-primary" data-bind="stats.totalReports">2,847</div>
+                                <div class="text-sm text-muted-foreground">Issues Reported</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold civic-green" data-bind="stats.resolvedReports">2,156</div>
+                                <div class="text-sm text-muted-foreground">Issues Resolved</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold civic-orange" data-bind="stats.averageTime">3.2</div>
+                                <div class="text-sm text-muted-foreground">Days Avg Response</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <!-- A modern city skyline with digital overlay effects representing smart city technology -->
+                        <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Smart city with digital connectivity" class="rounded-2xl shadow-2xl w-full">
+                        <div class="absolute inset-0 bg-primary/10 rounded-2xl"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: LandingSection -->
+
+        <!-- @COMPONENT: IssueCategories -->
+        <section class="py-16 bg-muted/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-foreground mb-4">What Issues Can You Report?</h2>
+                    <p class="text-lg text-muted-foreground">Our AI automatically categorizes your reports for faster resolution</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-card p-6 rounded-xl shadow-sm border border-border hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-road text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-foreground mb-2">Road Issues</h3>
+                        <p class="text-sm text-muted-foreground">Potholes, cracks, damaged sidewalks</p>
+                    </div>
+                    
+                    <div class="bg-card p-6 rounded-xl shadow-sm border border-border hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-trash text-green-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-foreground mb-2">Waste Management</h3>
+                        <p class="text-sm text-muted-foreground">Overflowing bins, illegal dumping</p>
+                    </div>
+                    
+                    <div class="bg-card p-6 rounded-xl shadow-sm border border-border hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-lightbulb text-yellow-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-foreground mb-2">Street Lighting</h3>
+                        <p class="text-sm text-muted-foreground">Broken lights, dark areas</p>
+                    </div>
+                    
+                    <div class="bg-card p-6 rounded-xl shadow-sm border border-border hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-foreground mb-2">Safety Hazards</h3>
+                        <p class="text-sm text-muted-foreground">Damaged signs, unsafe conditions</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: IssueCategories -->
+
+        <!-- @COMPONENT: ReportIssueFlow -->
+        <section id="report" class="py-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-foreground mb-4">Report a Civic Issue</h2>
+                    <p class="text-lg text-muted-foreground">Simple 3-step process to report and track issues</p>
+                </div>
+                
+                <!-- Progress Steps -->
+                <div class="flex justify-center mb-12">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-semibold">1</div>
+                            <span class="ml-2 text-sm font-medium text-primary">Upload Photo</span>
+                        </div>
+                        <div class="w-16 h-0.5 bg-border"></div>
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-muted text-muted-foreground rounded-full flex items-center justify-center font-semibold">2</div>
+                            <span class="ml-2 text-sm font-medium text-muted-foreground">Add Details</span>
+                        </div>
+                        <div class="w-16 h-0.5 bg-border"></div>
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-muted text-muted-foreground rounded-full flex items-center justify-center font-semibold">3</div>
+                            <span class="ml-2 text-sm font-medium text-muted-foreground">Set Location</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 1: Image Upload -->
+                <div class="bg-card border border-border rounded-xl p-8 shadow-sm">
+                    <h3 class="text-xl font-semibold text-foreground mb-6">Step 1: Upload Issue Photo</h3>
+                    
+                    <div class="upload-zone rounded-xl p-12 text-center cursor-pointer" data-event="click:openFileDialog">
+                        <div class="space-y-4">
+                            <div class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-cloud-upload-alt text-2xl text-muted-foreground"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-medium text-foreground">Drag & drop your photo here</p>
+                                <p class="text-sm text-muted-foreground">or click to browse files</p>
+                            </div>
+                            <div class="text-xs text-muted-foreground">
+                                Supports: JPG, PNG, WebP (Max 10MB)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Preview (hidden by default) -->
+                    <div id="imagePreview" class="hidden mt-6">
+                        <div class="relative inline-block">
+                            <!-- A pothole in an urban street with visible damage to asphalt -->
+                            <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" alt="Preview of uploaded pothole image" class="rounded-lg shadow-md max-w-xs">
+                            <button class="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs hover:bg-destructive/90" data-event="click:removeImage">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-robot text-green-600"></i>
+                                <span class="text-sm font-medium text-green-800">AI Analysis Complete</span>
+                            </div>
+                            <p class="text-sm text-green-700 mt-1">Detected: Road damage (Pothole) - Confidence: 94%</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-8">
+                        <button class="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors" data-event="click:proceedToDetails">
+                            Continue to Details
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ReportIssueFlow -->
+
+        <!-- @COMPONENT: IssueDetailsForm -->
+        <section class="py-8">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-card border border-border rounded-xl p-8 shadow-sm opacity-60">
+                    <h3 class="text-xl font-semibold text-foreground mb-6">Step 2: Issue Details</h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Issue Category</label>
+                                <select class="w-full px-4 py-3 border border-input rounded-lg bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-transparent" data-bind="form.category">
+                                    <option>Road Infrastructure</option>
+                                    <option>Waste Management</option>
+                                    <option>Street Lighting</option>
+                                    <option>Public Safety</option>
+                                    <option>Water & Drainage</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Priority Level</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="priority" value="low" class="text-primary focus:ring-primary">
+                                        <span class="ml-2 text-sm">Low</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="priority" value="medium" class="text-primary focus:ring-primary">
+                                        <span class="ml-2 text-sm">Medium</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="priority" value="high" class="text-primary focus:ring-primary">
+                                        <span class="ml-2 text-sm">High</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Description</label>
+                            <textarea rows="6" class="w-full px-4 py-3 border border-input rounded-lg bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-transparent resize-none" placeholder="Describe the issue in detail..." data-bind="form.description">Large pothole on Main Street causing traffic issues and potential vehicle damage. Located near the intersection with Oak Avenue.</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button class="border border-border text-foreground px-6 py-3 rounded-lg font-medium hover:bg-accent transition-colors" data-event="click:goBackToUpload">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Upload
+                        </button>
+                        <button class="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors" data-event="click:proceedToLocation">
+                            Continue to Location
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: IssueDetailsForm -->
+
+        <!-- @COMPONENT: LocationPicker -->
+        <section class="py-8">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-card border border-border rounded-xl p-8 shadow-sm opacity-60">
+                    <h3 class="text-xl font-semibold text-foreground mb-6">Step 3: Set Location</h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                <i class="fas fa-map-marker-alt text-primary text-xl"></i>
+                                <div>
+                                    <p class="font-medium text-foreground">Current Location Detected</p>
+                                    <p class="text-sm text-muted-foreground">Main St & Oak Ave, Downtown</p>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:useCurrentLocation">Use This</button>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Search Address</label>
+                                <div class="relative">
+                                    <input type="text" class="w-full px-4 py-3 pr-10 border border-input rounded-lg bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Enter street address..." data-bind="form.address">
+                                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground" data-event="click:searchAddress">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-sm text-muted-foreground">
+                                <p><strong>Selected:</strong> 123 Main Street, Downtown</p>
+                                <p><strong>Coordinates:</strong> 40.7128, -74.0060</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-muted rounded-lg h-64 flex items-center justify-center border border-border">
+                            <div class="text-center text-muted-foreground">
+                                <i class="fas fa-map text-4xl mb-2"></i>
+                                <p>Interactive Map</p>
+                                <p class="text-xs"><!-- @FUNCTIONALITY: Integrate Google Maps or similar mapping service --></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button class="border border-border text-foreground px-6 py-3 rounded-lg font-medium hover:bg-accent transition-colors" data-event="click:goBackToDetails">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Details
+                        </button>
+                        <button class="bg-civic-green text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors shadow-lg" data-event="click:submitReport">
+                            <i class="fas fa-check mr-2"></i>
+                            Submit Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: LocationPicker -->
+
+        <!-- @COMPONENT: IssueMap -->
+        <section id="map" class="py-16 bg-muted/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-foreground mb-4">City Issue Map</h2>
+                    <p class="text-lg text-muted-foreground">View all reported issues in real-time</p>
+                </div>
+                
+                <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-border">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+                            <div class="flex flex-wrap gap-2">
+                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium" data-event="click:filterAll">All Issues</button>
+                                <button class="px-4 py-2 border border-border text-foreground rounded-lg text-sm font-medium hover:bg-accent" data-event="click:filterRoad">Road</button>
+                                <button class="px-4 py-2 border border-border text-foreground rounded-lg text-sm font-medium hover:bg-accent" data-event="click:filterWaste">Waste</button>
+                                <button class="px-4 py-2 border border-border text-foreground rounded-lg text-sm font-medium hover:bg-accent" data-event="click:filterLighting">Lighting</button>
+                                <button class="px-4 py-2 border border-border text-foreground rounded-lg text-sm font-medium hover:bg-accent" data-event="click:filterSafety">Safety</button>
+                            </div>
+                            <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+                                <i class="fas fa-clock"></i>
+                                <span>Last updated: 2 minutes ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="h-96 bg-muted flex items-center justify-center">
+                        <div class="text-center text-muted-foreground">
+                            <i class="fas fa-map text-6xl mb-4"></i>
+                            <p class="text-xl font-medium">Interactive City Map</p>
+                            <p class="text-sm"><!-- @FUNCTIONALITY: Implement full-featured map with issue markers, clustering, and popup details --></p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border-t border-border">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold civic-orange" data-bind="mapStats.new">24</div>
+                                <div class="text-sm text-muted-foreground">New Reports</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-primary" data-bind="mapStats.inProgress">67</div>
+                                <div class="text-sm text-muted-foreground">In Progress</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold civic-green" data-bind="mapStats.resolved">156</div>
+                                <div class="text-sm text-muted-foreground">Resolved Today</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-foreground" data-bind="mapStats.total">247</div>
+                                <div class="text-sm text-muted-foreground">Total Active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: IssueMap -->
+
+        <!-- @COMPONENT: PublicDashboard -->
+        <section id="dashboard" class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-foreground mb-4">Public Transparency Dashboard</h2>
+                    <p class="text-lg text-muted-foreground">Track our city's progress on civic issues</p>
+                </div>
+                
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Recent Issues -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                            <h3 class="font-semibold text-foreground mb-4">Recent Reports</h3>
+                            
+                            <!-- @MAP: recentIssues.map(issue => ( -->
+                            <div class="space-y-4">
+                                <div class="issue-card p-4 border border-border rounded-lg hover:shadow-sm">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A street pothole with visible asphalt damage in an urban setting -->
+                                        <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" alt="Pothole on Main Street" class="w-16 h-16 rounded-lg object-cover">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-medium text-foreground" data-bind="issue.title">Pothole on Main Street</h4>
+                                                <span class="status-badge status-progress">In Progress</span>
+                                            </div>
+                                            <p class="text-sm text-muted-foreground mb-2" data-bind="issue.description">Large pothole causing traffic issues near Oak Avenue intersection</p>
+                                            <div class="flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="issue.category"><i class="fas fa-road mr-1"></i>Road Infrastructure</span>
+                                                <span data-bind="issue.date"><i class="fas fa-calendar mr-1"></i>2 days ago</span>
+                                                <span data-bind="issue.id">#INC-2024-0156</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="issue-card p-4 border border-border rounded-lg hover:shadow-sm">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- An overflowing garbage bin on a city street with trash scattered around -->
+                                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" alt="Overflowing waste bin" class="w-16 h-16 rounded-lg object-cover">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-medium text-foreground" data-bind="issue.title">Overflowing Waste Bin</h4>
+                                                <span class="status-badge status-resolved">Resolved</span>
+                                            </div>
+                                            <p class="text-sm text-muted-foreground mb-2" data-bind="issue.description">Garbage bin at Central Park entrance needs immediate attention</p>
+                                            <div class="flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="issue.category"><i class="fas fa-trash mr-1"></i>Waste Management</span>
+                                                <span data-bind="issue.date"><i class="fas fa-calendar mr-1"></i>3 days ago</span>
+                                                <span data-bind="issue.id">#INC-2024-0155</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="issue-card p-4 border border-border rounded-lg hover:shadow-sm">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A broken street light at night creating a dark area on the street -->
+                                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" alt="Broken street light" class="w-16 h-16 rounded-lg object-cover">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-medium text-foreground" data-bind="issue.title">Broken Street Light</h4>
+                                                <span class="status-badge status-new">New</span>
+                                            </div>
+                                            <p class="text-sm text-muted-foreground mb-2" data-bind="issue.description">Street light out on Elm Street creating unsafe conditions</p>
+                                            <div class="flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="issue.category"><i class="fas fa-lightbulb mr-1"></i>Street Lighting</span>
+                                                <span data-bind="issue.date"><i class="fas fa-calendar mr-1"></i>1 day ago</span>
+                                                <span data-bind="issue.id">#INC-2024-0157</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    
+                    <!-- Statistics Sidebar -->
+                    <div class="space-y-6">
+                        <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                            <h3 class="font-semibold text-foreground mb-4">This Month</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Reports Submitted</span>
+                                    <span class="font-semibold text-foreground" data-bind="monthlyStats.submitted">342</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Issues Resolved</span>
+                                    <span class="font-semibold civic-green" data-bind="monthlyStats.resolved">298</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Avg Response Time</span>
+                                    <span class="font-semibold text-foreground" data-bind="monthlyStats.avgResponse">2.8 days</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Resolution Rate</span>
+                                    <span class="font-semibold civic-green" data-bind="monthlyStats.resolutionRate">87%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                            <h3 class="font-semibold text-foreground mb-4">Category Breakdown</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-4 h-4 bg-blue-500 rounded"></div>
+                                    <span class="text-sm text-muted-foreground flex-1">Road Issues</span>
+                                    <span class="text-sm font-medium" data-bind="categoryStats.road">45%</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-4 h-4 bg-green-500 rounded"></div>
+                                    <span class="text-sm text-muted-foreground flex-1">Waste Management</span>
+                                    <span class="text-sm font-medium" data-bind="categoryStats.waste">28%</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-4 h-4 bg-yellow-500 rounded"></div>
+                                    <span class="text-sm text-muted-foreground flex-1">Street Lighting</span>
+                                    <span class="text-sm font-medium" data-bind="categoryStats.lighting">15%</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-4 h-4 bg-red-500 rounded"></div>
+                                    <span class="text-sm text-muted-foreground flex-1">Safety Issues</span>
+                                    <span class="text-sm font-medium" data-bind="categoryStats.safety">12%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                            <h3 class="font-semibold text-foreground mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button class="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors" data-event="click:reportNewIssue">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Report New Issue
+                                </button>
+                                <button class="w-full border border-border text-foreground py-3 rounded-lg font-medium hover:bg-accent transition-colors" data-event="click:trackExisting">
+                                    <i class="fas fa-search mr-2"></i>
+                                    Track My Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: PublicDashboard -->
+
+        <!-- @COMPONENT: AdminDashboard -->
+        <section class="py-16 bg-muted/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-foreground mb-4">Administrative Dashboard</h2>
+                    <p class="text-lg text-muted-foreground">Manage and resolve civic issues efficiently</p>
+                </div>
+                
+                <!-- Admin Navigation -->
+                <div class="bg-card border border-border rounded-xl shadow-sm mb-8">
+                    <div class="flex border-b border-border overflow-x-auto">
+                        <button class="nav-link active px-6 py-4 text-sm font-medium whitespace-nowrap" data-event="click:showIssueQueue">
+                            Issue Queue
+                        </button>
+                        <button class="nav-link px-6 py-4 text-sm font-medium text-muted-foreground hover:text-foreground whitespace-nowrap" data-event="click:showAnalytics">
+                            Analytics
+                        </button>
+                        <button class="nav-link px-6 py-4 text-sm font-medium text-muted-foreground hover:text-foreground whitespace-nowrap" data-event="click:showUsers">
+                            User Management
+                        </button>
+                        <button class="nav-link px-6 py-4 text-sm font-medium text-muted-foreground hover:text-foreground whitespace-nowrap" data-event="click:showSettings">
+                            Settings
+                        </button>
+                    </div>
+                    
+                    <!-- Issue Queue Content -->
+                    <div class="p-6">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 space-y-4 lg:space-y-0">
+                            <div class="flex flex-wrap gap-4">
+                                <select class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                    <option>All Categories</option>
+                                    <option>Road Infrastructure</option>
+                                    <option>Waste Management</option>
+                                    <option>Street Lighting</option>
+                                    <option>Public Safety</option>
+                                </select>
+                                <select class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                    <option>All Priorities</option>
+                                    <option>High Priority</option>
+                                    <option>Medium Priority</option>
+                                    <option>Low Priority</option>
+                                </select>
+                                <select class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                    <option>All Status</option>
+                                    <option>New</option>
+                                    <option>In Progress</option>
+                                    <option>Resolved</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="search" placeholder="Search issues..." class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Issues Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left border-b border-border">
+                                        <th class="pb-3 font-medium text-foreground">Issue</th>
+                                        <th class="pb-3 font-medium text-foreground">Category</th>
+                                        <th class="pb-3 font-medium text-foreground">Priority</th>
+                                        <th class="pb-3 font-medium text-foreground">Status</th>
+                                        <th class="pb-3 font-medium text-foreground">Date</th>
+                                        <th class="pb-3 font-medium text-foreground">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="space-y-2">
+                                    <!-- @MAP: adminIssues.map(issue => ( -->
+                                    <tr class="border-b border-border">
+                                        <td class="py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- A damaged road surface with visible cracks and holes -->
+                                                <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=50&h=50" alt="Road damage issue" class="w-12 h-12 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="font-medium text-foreground" data-bind="issue.title">Pothole on Main Street</p>
+                                                    <p class="text-sm text-muted-foreground" data-bind="issue.id">#INC-2024-0156</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm" data-bind="issue.category">Road Infrastructure</span>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm" data-bind="issue.priority">High</span>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="status-badge status-progress" data-bind="issue.status">In Progress</span>
+                                        </td>
+                                        <td class="py-4 text-sm text-muted-foreground" data-bind="issue.date">2 days ago</td>
+                                        <td class="py-4">
+                                            <div class="flex space-x-2">
+                                                <button class="px-3 py-1 bg-primary text-primary-foreground rounded text-sm hover:bg-primary/90" data-event="click:viewIssue" data-issue-id="156">
+                                                    View
+                                                </button>
+                                                <button class="px-3 py-1 bg-civic-green text-white rounded text-sm hover:bg-green-700" data-event="click:resolveIssue" data-issue-id="156">
+                                                    Resolve
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="border-b border-border">
+                                        <td class="py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- An overflowing waste container on a city street -->
+                                                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=50&h=50" alt="Waste management issue" class="w-12 h-12 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="font-medium text-foreground" data-bind="issue.title">Overflowing Waste Bin</p>
+                                                    <p class="text-sm text-muted-foreground" data-bind="issue.id">#INC-2024-0155</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm" data-bind="issue.category">Waste Management</span>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm" data-bind="issue.priority">Medium</span>
+                                        </td>
+                                        <td class="py-4">
+                                            <span class="status-badge status-resolved" data-bind="issue.status">Resolved</span>
+                                        </td>
+                                        <td class="py-4 text-sm text-muted-foreground" data-bind="issue.date">3 days ago</td>
+                                        <td class="py-4">
+                                            <div class="flex space-x-2">
+                                                <button class="px-3 py-1 bg-primary text-primary-foreground rounded text-sm hover:bg-primary/90" data-event="click:viewIssue" data-issue-id="155">
+                                                    View
+                                                </button>
+                                                <button class="px-3 py-1 border border-border text-foreground rounded text-sm hover:bg-accent" data-event="click:reopenIssue" data-issue-id="155">
+                                                    Reopen
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="flex justify-between items-center mt-6">
+                            <div class="text-sm text-muted-foreground">
+                                Showing 1-10 of 247 issues
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-2 border border-border text-foreground rounded hover:bg-accent" data-event="click:previousPage">
+                                    Previous
+                                </button>
+                                <button class="px-3 py-2 bg-primary text-primary-foreground rounded">1</button>
+                                <button class="px-3 py-2 border border-border text-foreground rounded hover:bg-accent">2</button>
+                                <button class="px-3 py-2 border border-border text-foreground rounded hover:bg-accent">3</button>
+                                <button class="px-3 py-2 border border-border text-foreground rounded hover:bg-accent" data-event="click:nextPage">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: AdminDashboard -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-card border-t border-border py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" alt="SnapCity Logo" class="h-8 w-auto" data-mock-image="true" data-implementation="Use provided SnapCity logo" style="background: black; width: 120px; height: 32px; border-radius: 4px;">
+                    <p class="text-sm text-muted-foreground">
+                        Empowering citizens to improve their communities through technology and transparency.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-foreground mb-4">Platform</h4>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="#" class="hover:text-foreground">Report Issue</a></li>
+                        <li><a href="#" class="hover:text-foreground">Track Reports</a></li>
+                        <li><a href="#" class="hover:text-foreground">Issue Map</a></li>
+                        <li><a href="#" class="hover:text-foreground">Dashboard</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-foreground mb-4">Support</h4>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="#" class="hover:text-foreground">Help Center</a></li>
+                        <li><a href="#" class="hover:text-foreground">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-foreground">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-foreground">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-foreground mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-muted-foreground hover:text-foreground">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-muted-foreground hover:text-foreground">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-muted-foreground hover:text-foreground">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-border pt-8 mt-8 text-center text-sm text-muted-foreground">
+                <p>&copy; 2024 SnapCity. All rights reserved. Built for civic engagement and transparency.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Image upload functionality
+            const uploadZone = document.querySelector('.upload-zone');
+            const imagePreview = document.getElementById('imagePreview');
+            
+            if (uploadZone) {
+                uploadZone.addEventListener('click', function() {
+                    // TODO: Implement file dialog opening
+                    console.log('Opening file dialog...');
+                });
+                
+                uploadZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    uploadZone.classList.add('dragover');
+                });
+                
+                uploadZone.addEventListener('dragleave', function() {
+                    uploadZone.classList.remove('dragover');
+                });
+                
+                uploadZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    uploadZone.classList.remove('dragover');
+                    // TODO: Handle file drop and processing
+                    console.log('File dropped:', e.dataTransfer.files);
+                });
+            }
+            
+            // Navigation functionality
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Mobile menu toggle
+            const mobileMenuButton = document.querySelector('[data-event="click:toggleMobileMenu"]');
+            if (mobileMenuButton) {
+                mobileMenuButton.addEventListener('click', function() {
+                    // TODO: Implement mobile menu toggle
+                    console.log('Toggle mobile menu');
+                });
+            }
+            
+            // Smooth scrolling for navigation
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // Form validation and submission
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // TODO: Implement form validation and submission
+                    console.log('Form submitted:', new FormData(form));
+                });
+            });
+            
+            // Real-time updates simulation
+            function simulateRealTimeUpdates() {
+                // TODO: Implement WebSocket or polling for real-time updates
+                console.log('Checking for real-time updates...');
+            }
+            
+            // Initialize real-time updates every 30 seconds
+            setInterval(simulateRealTimeUpdates, 30000);
+            
+            console.log('SnapCity platform initialized');
+        })();
+    </script>
+</body>
+</html>
